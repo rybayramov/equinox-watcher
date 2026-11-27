@@ -1,0 +1,28 @@
+[
+  {
+    "name": "turbo.az",
+    "enabled": true,
+    "url": "https://turbo.az/autos?REPLACE_ME",
+    "base_url": "https://turbo.az",
+    "max_pages": 5,
+    "card": ".products-i",
+    "link": "a.products-i__link",
+    "title": ".products-i__name",
+    "price": ".products-i__price",
+    "attrs": ".products-i__attributes",
+    "date": ".products-i__datetime"
+  },
+  {
+    "name": "tap.az",
+    "enabled": true,
+    "url": "https://tap.az/elanlar/neqliyyat/avtomobiller?keywords=chevrolet+equinox",
+    "base_url": "https://tap.az",
+    "max_pages": 3,
+    "card": ".products-i",
+    "link": "a.products-link",
+    "title": ".products-name",
+    "price": ".products-price",
+    "attrs": "",
+    "date": ".products-created"
+  }
+]
