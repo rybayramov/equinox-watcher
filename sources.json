@@ -2,7 +2,7 @@
   {
     "name": "turbo.az",
     "enabled": true,
-    "url": "https://turbo.az/autos?REPLACE_ME",
+    "url": "https://turbo.az/autos/10862623-chevrolet-equinox",
     "base_url": "https://turbo.az",
     "max_pages": 5,
     "card": ".products-i",
