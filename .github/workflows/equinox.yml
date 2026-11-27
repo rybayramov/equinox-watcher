@@ -1,0 +1,56 @@
+name: equinox-watcher
+
+on:
+  schedule:
+    # GitHub cron is UTC. Baku = UTC+4  ->  09:07, 14:07, 19:07 Baku time.
+    # Minute 7 instead of 0 avoids the top-of-hour queue where scheduled runs get delayed.
+    - cron: "7 5,10,15 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print the message, do not send to Telegram"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # needed to commit state/seen.json (new-listing detection)
+
+concurrency:
+  group: equinox-watcher
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Resolve modules (checksums verified via sum.golang.org)
+        run: go mod tidy && go mod verify
+
+      - name: Unit tests
+        run: go test ./...
+
+      - name: Scrape and send
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MIN_YEAR: ${{ vars.MIN_YEAR || '2021' }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: go run .
+
+      - name: Persist state
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain state/)" ]; then
+            git config user.name  "equinox-bot"
+            git config user.email "equinox-bot@users.noreply.github.com"
+            git add state/
+            git commit -m "chore(state): update seen listings [skip ci]"
+            git push
+          fi
